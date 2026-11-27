@@ -1,7 +1,7 @@
 // Checks a card maker unlock code with Lemon Squeezy and links it to one wedding.
-// Runs on Cloudflare Pages Functions at /api/unlock.
+// Called by src/worker.js for POST /api/unlock.
 //
-// Settings (Cloudflare > your Pages project > Settings > Variables and Secrets):
+// Settings (Cloudflare > Workers & Pages > pocket-coordinator > Settings > Variables and Secrets):
 //   LEMONSQUEEZY_API_KEY   (secret)  API key from Lemon Squeezy > Settings > API
 //   LEMONSQUEEZY_STORE_ID  (text)    your store's number, so only your own codes work
 //   TEST_CODE              (secret, optional) a made-up code you can use for testing
@@ -30,7 +30,7 @@ async function lsForm(path, fields) {
   return r.json().catch(() => ({}));
 }
 
-export async function onRequestPost({ request, env }) {
+export async function handleUnlock(request, env) {
   let body;
   try { body = await request.json(); } catch { return json(400, { ok: false, message: "Something went wrong. Please try again." }); }
 
@@ -74,4 +74,4 @@ export async function onRequestPost({ request, env }) {
   return json(200, { ok: false, message: "We couldn't link that code. Please email us and we'll help." });
 }
 
-export const onRequest = () => json(405, { ok: false });
+export const notAllowed = () => json(405, { ok: false });
