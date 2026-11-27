@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Reset an unlock code</title>
+<link rel="icon" type="image/svg+xml" href="/assets/pocket-coordinator-icon.svg">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<div class="page"><div class="wrap narrow">
+  <p class="eyebrow">For The Pocket Coordinator only</p>
+  <h1>Reset an unlock code</h1>
+  <p>Use this when a couple fixed a typo in their names or changed their wedding date, and their code now says it's linked to another wedding. Resetting unlinks it, and the couple simply enters the code again.</p>
+  <form id="f" class="callout" style="display:grid;gap:12px">
+    <label>Your reset password<br><input id="pw" type="password" autocomplete="current-password" style="width:100%;padding:10px;font:inherit;border:1.5px solid var(--powder);border-radius:8px"></label>
+    <label>The couple's unlock code<br><input id="key" autocomplete="off" spellcheck="false" style="width:100%;padding:10px;font:inherit;border:1.5px solid var(--powder);border-radius:8px"></label>
+    <button class="btn primary" type="submit">Reset this code</button>
+    <p id="msg" role="status" style="margin:0"></p>
+  </form>
+</div></div>
+<script>
+document.getElementById("f").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var msg = document.getElementById("msg");
+  msg.textContent = "Working…";
+  fetch("/api/reset", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: document.getElementById("pw").value, key: document.getElementById("key").value }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) { msg.textContent = r.message || (r.ok ? "Done." : "That didn't work."); })
+    .catch(function () { msg.textContent = "Couldn't reach the website. Try again."; });
+});
+</script>
+</body>
+</html>
